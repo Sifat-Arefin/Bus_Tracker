@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
 class FirebaseDataSource {
-    // Updated to the correct regional URL shown in your screenshot (Singapore region)
     private val database = FirebaseDatabase.getInstance("https://bus-tracker-1e678-default-rtdb.asia-southeast1.firebasedatabase.app")
         .getReference("buses")
 
@@ -23,9 +22,12 @@ class FirebaseDataSource {
             timestamp = System.currentTimeMillis()
         )
         
-        database.child(busId).setValue(busLocation)
+        val busRef = database.child(busId)
+        busRef.setValue(busLocation)
             .addOnSuccessListener {
-                Log.d("FirebaseDataSource", "Location updated successfully for $busId")
+                // Set onDisconnect to remove the data if the driver goes offline (force stop/crash/internet loss)
+                busRef.onDisconnect().removeValue()
+                Log.d("FirebaseDataSource", "Location updated and onDisconnect listener set for $busId")
             }
             .addOnFailureListener { e ->
                 Log.e("FirebaseDataSource", "Failed to update location", e)
