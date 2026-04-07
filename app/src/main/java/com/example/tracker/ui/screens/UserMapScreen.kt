@@ -3,7 +3,6 @@ package com.example.tracker.ui.screens
 import android.annotation.SuppressLint
 import android.location.Location
 import android.os.Looper
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,7 +18,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.tracker.data.remote.FirebaseDataSource
-import com.example.tracker.domain.model.BusLocation
 import com.google.android.gms.location.*
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -76,7 +74,8 @@ fun UserMapScreen(
             userMarker.position = GeoPoint(loc.latitude, loc.longitude)
             userMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
             userMarker.title = "You"
-            userMarker.icon = context.getDrawable(org.osmdroid.library.R.drawable.person)
+            // Fixed the unresolved R reference by using a system drawable or null (OSM will use default)
+            userMarker.icon = context.getDrawable(android.R.drawable.ic_menu_mylocation)
             mapView.overlays.add(userMarker)
         }
         
