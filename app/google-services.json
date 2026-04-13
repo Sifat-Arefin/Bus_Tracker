@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "217797822774",
+    "project_id": "bus-tracker-1e678",
+    "storage_bucket": "bus-tracker-1e678.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:217797822774:android:7eeffe3c418530c61f8b97",
+        "android_client_info": {
+          "package_name": "com.example.tracker"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFLeT44JWHXMPbQN1ZwyZP5rugEMxQbfc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
