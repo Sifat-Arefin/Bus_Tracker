@@ -6,7 +6,9 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -42,11 +44,14 @@ fun DriverScreen(
     }
 
     var busName by remember { mutableStateOf("Bus-$deviceId") }
+    var driverName by remember { mutableStateOf("") }
+    var driverPhone by remember { mutableStateOf("") }
+    
     var isSharing by remember { mutableStateOf(false) }
     var lastKnownLocation by remember { mutableStateOf("Waiting for GPS...") }
     var lastSyncTime by remember { mutableStateOf("") }
 
-    val locationCallback = remember {
+    val locationCallback = remember(busName, driverName, driverPhone) {
         object : LocationCallback() {
             override fun onLocationResult(locationResult: LocationResult) {
                 locationResult.lastLocation?.let { location ->
@@ -55,7 +60,7 @@ fun DriverScreen(
                     val time = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
                     lastKnownLocation = "Lat: ${String.format(Locale.US, "%.6f", lat)}\nLng: ${String.format(Locale.US, "%.6f", lng)}"
                     lastSyncTime = "Last Sync: $time"
-                    firebaseDataSource.updateLocation(busName, lat, lng)
+                    firebaseDataSource.updateLocation(busName, lat, lng, driverName, driverPhone)
                 }
             }
         }
@@ -76,10 +81,14 @@ fun DriverScreen(
         color = DBg
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Spacer(modifier = Modifier.height(48.dp))
+            
             Text(
                 text = "Driver Mode",
                 fontSize = 26.sp,
@@ -92,14 +101,51 @@ fun DriverScreen(
                 color = DTextMuted
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             OutlinedTextField(
                 value = busName,
                 onValueChange = { if (!isSharing) busName = it },
-                label = { Text("Bus Name", color = DTextMuted) },
-                modifier = Modifier.fillMaxWidth(0.8f),
+                label = { Text("Bus Name / Number", color = DTextMuted) },
+                modifier = Modifier.fillMaxWidth(0.9f),
                 enabled = !isSharing,
+                singleLine = true,
+                shape = RoundedCornerShape(10.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = DAccent,
+                    unfocusedBorderColor = DChipPast,
+                    focusedLabelColor = DAccent,
+                    cursorColor = DAccent
+                )
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedTextField(
+                value = driverName,
+                onValueChange = { if (!isSharing) driverName = it },
+                label = { Text("Driver Name", color = DTextMuted) },
+                modifier = Modifier.fillMaxWidth(0.9f),
+                enabled = !isSharing,
+                singleLine = true,
+                shape = RoundedCornerShape(10.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = DAccent,
+                    unfocusedBorderColor = DChipPast,
+                    focusedLabelColor = DAccent,
+                    cursorColor = DAccent
+                )
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedTextField(
+                value = driverPhone,
+                onValueChange = { if (!isSharing) driverPhone = it },
+                label = { Text("Driver Phone Number", color = DTextMuted) },
+                modifier = Modifier.fillMaxWidth(0.9f),
+                enabled = !isSharing,
+                singleLine = true,
                 shape = RoundedCornerShape(10.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = DAccent,
@@ -112,27 +158,34 @@ fun DriverScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(0.9f),
                 shape = RoundedCornerShape(16.dp),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 colors = CardDefaults.cardColors(containerColor = DCardBg)
             ) {
                 Column(
-                    modifier = Modifier.padding(24.dp),
+                    modifier = Modifier.padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = if (isSharing) "SHARING: $busName" else "OFFLINE",
+                        text = if (isSharing) "SHARING ACTIVE" else "STATUS: OFFLINE",
                         color = if (isSharing) Color(0xFF2E7D32) else DAccent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp
                     )
+                    
+                    if (isSharing) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(text = busName, fontWeight = FontWeight.SemiBold, color = DTextPrim)
+                    }
+
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = lastKnownLocation,
-                        fontSize = 15.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
-                        color = DTextPrim
+                        color = DTextPrim,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                     if (isSharing) {
                         Spacer(modifier = Modifier.height(4.dp))
@@ -179,8 +232,10 @@ fun DriverScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             TextButton(onClick = onBack) {
-                Text("Back", color = DAccent, fontWeight = FontWeight.Medium)
+                Text("Back to Home", color = DAccent, fontWeight = FontWeight.Bold)
             }
+            
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 

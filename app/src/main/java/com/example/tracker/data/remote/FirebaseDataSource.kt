@@ -14,12 +14,20 @@ class FirebaseDataSource {
     private val database = FirebaseDatabase.getInstance("https://bus-tracker-1e678-default-rtdb.asia-southeast1.firebasedatabase.app")
         .getReference("buses")
 
-    fun updateLocation(busId: String, latitude: Double, longitude: Double) {
+    fun updateLocation(
+        busId: String,
+        latitude: Double,
+        longitude: Double,
+        driverName: String = "",
+        driverPhone: String = ""
+    ) {
         val busLocation = BusLocation(
             id = busId,
             latitude = latitude,
             longitude = longitude,
-            timestamp = System.currentTimeMillis()
+            timestamp = System.currentTimeMillis(),
+            driverName = driverName,
+            driverPhone = driverPhone
         )
         
         val busRef = database.child(busId)

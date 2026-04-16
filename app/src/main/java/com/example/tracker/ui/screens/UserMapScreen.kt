@@ -8,6 +8,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -59,6 +61,7 @@ fun UserMapScreen(
             marker.position = GeoPoint(bus.latitude, bus.longitude)
             marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
             marker.title = bus.id
+            marker.snippet = "Driver: ${bus.driverName}\nPhone: ${bus.driverPhone}"
             marker.setOnMarkerClickListener { m, _ ->
                 selectedBusId = m.title
                 true
@@ -80,7 +83,7 @@ fun UserMapScreen(
     Column(modifier = Modifier.fillMaxSize().background(UBg)) {
 
         //Map
-        Box(modifier = Modifier.weight(0.6f)) {
+        Box(modifier = Modifier.weight(0.55f)) {
             AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
 
             // Adaptive Back Button
@@ -109,7 +112,7 @@ fun UserMapScreen(
         // Bus list
         Surface(
             modifier = Modifier
-                .weight(0.4f)
+                .weight(0.45f)
                 .navigationBarsPadding(),
             color = UBg,
             tonalElevation = 8.dp
@@ -146,31 +149,61 @@ fun UserMapScreen(
                                 ),
                                 elevation = CardDefaults.cardElevation(if (isSelected) 4.dp else 1.dp)
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(16.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column {
-                                        Text(
-                                            bus.id,
-                                            fontWeight = FontWeight.Bold,
-                                            color = UTextPrim,
-                                            fontSize = 14.sp
-                                        )
-                                        Text(
-                                            "Synced: $time",
-                                            fontSize = 11.sp,
-                                            color = UTextMuted
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column {
+                                            Text(
+                                                bus.id,
+                                                fontWeight = FontWeight.Bold,
+                                                color = UTextPrim,
+                                                fontSize = 16.sp
+                                            )
+                                            Text(
+                                                "Synced: $time",
+                                                fontSize = 11.sp,
+                                                color = UTextMuted
+                                            )
+                                        }
+                                        
+                                        Icon(
+                                            imageVector = Icons.Default.Person,
+                                            contentDescription = null,
+                                            tint = if (isSelected) UAccent else UTextMuted,
+                                            modifier = Modifier.size(20.dp)
                                         )
                                     }
-                                    Column(horizontalAlignment = Alignment.End) {
-                                        Text(
-                                            "${String.format(Locale.US, "%.6f", bus.latitude)}\n${String.format(Locale.US, "%.6f", bus.longitude)}",
-                                            fontSize = 11.sp,
-                                            color = UTextMuted,
-                                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
-                                        )
+                                    
+                                    if (bus.driverName.isNotEmpty() || bus.driverPhone.isNotEmpty()) {
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        HorizontalDivider(color = UTextMuted.copy(alpha = 0.2f), thickness = 0.5.dp)
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(Icons.Default.Person, null, modifier = Modifier.size(14.dp), tint = UAccent)
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(
+                                                text = if (bus.driverName.isEmpty()) "Unknown Driver" else bus.driverName,
+                                                fontSize = 13.sp,
+                                                color = UTextPrim,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        }
+                                        
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(Icons.Default.Phone, null, modifier = Modifier.size(14.dp), tint = UAccent)
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(
+                                                text = if (bus.driverPhone.isEmpty()) "No contact" else bus.driverPhone,
+                                                fontSize = 13.sp,
+                                                color = UTextMuted
+                                            )
+                                        }
                                     }
                                 }
                             }
